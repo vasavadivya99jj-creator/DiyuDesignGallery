@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diyu's Design Gallery</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    :root {
+      --baby-pink: #fdf2f4;
+      --white: #ffffff;
+      --text: #2d1a22;
+      --pink-dark: #d4607a;
+      --border: #f0d9df;
+      --whatsapp-green: #25D366;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body { 
+      font-family: 'Nunito', sans-serif; 
+      background-color: var(--baby-pink); 
+      color: var(--text);
+      scroll-behavior: smooth;
+    }
+
+    .header {
+      background-color: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 5%;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+    }
+    .site-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--pink-dark);
+      margin-bottom: 12px;
+    }
+    .search-container { max-width: 400px; margin: 0 auto; position: relative; }
+    .search-container input {
+      width: 100%;
+      padding: 10px 15px 10px 40px;
+      border-radius: 25px;
+      border: 1px solid var(--border);
+      outline: none;
+      background: #fcfcfc;
+      font-family: 'Nunito', sans-serif;
+      transition: 0.3s;
+    }
+    .search-container input:focus { border-color: var(--pink-dark); box-shadow: 0 0 5px rgba(212, 96, 122, 0.2); }
+    .search-container i { position: absolute; left: 15px; top: 12px; color: var(--pink-dark); }
+
+    .filter-section {
+      display: flex;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 12px 10px;
+      background-color: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 115px;
+      z-index: 1050;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .filter-section::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      transition: 0.3s;
+    }
+    .filter-btn.active {
+      background: var(--pink-dark);
+      color: white;
+      border-color: var(--pink-dark);
+    }
+
+    .main-container {
+      background-color: var(--white);
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+      padding: 25px 10px;
+      min-height: 100vh;
+      margin-top: 10px;
+    }
+    .photo-grid {
+      column-count: 2;
+      column-gap: 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media (min-width: 768px) { .photo-grid { column-count: 4; } }
+
+    /* ── CARD with dark title overlay ── */
+    .card {
+      background: var(--white);
+      border-radius: 15px;
+      margin-bottom: 15px;
+      break-inside: avoid;
+      display: inline-block;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      border: 1px solid #f2f2f2;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card img { width: 100%; height: auto; display: block; }
+
+    /* Dark gradient overlay at bottom of card image */
+    .card-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.0) 100%);
+      padding: 28px 10px 10px;
+    }
+    .card-overlay .design-name {
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+      text-align: center;
+      display: block;
+    }
+    .card-overlay .card-likes {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: 2px;
+    }
+    .card-overlay .card-likes i {
+      color: #ff6b6b;
+      margin-right: 3px;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.96);
+      z-index: 3000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.active { display: flex; }
+    .lb-back { position: fixed; top: 18px; left: 15px; color: white; cursor: pointer; background: rgba(255,255,255,0.25); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); z-index: 3100; font-size: 20px; font-weight: bold; }
+    .lb-back .back-fallback { display: none; }
+    .lb-back .fa-arrow-left:not([class*="fa-"]) ~ .back-fallback,
+    .lb-back:not(:has(.fa-arrow-left)) .back-fallback { display: inline; }
+
+    /* Arrow nav buttons also more visible */
+    .lb-arrow { position: fixed; top: 50%; transform: translateY(-50%); color: white; cursor: pointer; background: rgba(255,255,255,0.25); width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); z-index: 3100; font-size: 16px; }
+    .lb-arrow.prev { left: 10px; }
+    .lb-arrow.next { right: 10px; }
+    .lightbox img { max-width: 88%; max-height: 70vh; border-radius: 10px; object-fit: contain; }
+    .lb-title { color: white; margin-top: 12px; text-align: center; padding: 0 60px; font-weight: 700; }
+    
+    .lb-actions { position: fixed; bottom: 30px; display: flex; gap: 10px; align-items: center; z-index: 3100; flex-wrap: wrap; justify-content: center; width: 100%; }
+    .lb-btn { border: none; color: white; border-radius: 30px; padding: 10px 18px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; font-family: 'Nunito', sans-serif; }
+    
+    /* Like button - toggled state */
+    .lb-like-btn { background: rgba(255,255,255,0.15); transition: 0.3s; }
+    .lb-like-btn.liked { color: #ff4d4d; background: white; }
+    .lb-like-btn.liked i { color: #ff4d4d; }
+    
+    .lb-download-btn { background: var(--pink-dark); }
+    .lb-wa-btn { background: var(--whatsapp-green); }
+
+    /* Save multiple toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="site-title">Diyu's Design Gallery</h1>
+    <div class="search-container">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="search-input" placeholder="Search your favorite designs..." oninput="handleSearch()">
+    </div>
+  </header>
+
+  <div class="filter-section" id="filter-bar">
+    <button class="filter-btn active" data-cat="all" onclick="filterCat('all', this)">All</button>
+    <button class="filter-btn" data-cat="blouse" onclick="filterCat('blouse', this)">Blouse</button>
+    <button class="filter-btn" data-cat="dress" onclick="filterCat('dress', this)">Dress</button>
+    <button class="filter-btn" data-cat="baby_girl" onclick="filterCat('baby_girl', this)">Baby Girl</button>
+    <button class="filter-btn" data-cat="choli" onclick="filterCat('choli', this)">Choli</button>
+    <button class="filter-btn" data-cat="diyu_creation_blouse" onclick="filterCat('diyu_creation_blouse', this)">Diyu Creation Blouse</button>
+    <button class="filter-btn" data-cat="diyu_creation_dress" onclick="filterCat('diyu_creation_dress', this)">Diyu Creation Dress</button>
+  </div>
+
+  <div class="main-container">
+    <div class="photo-grid" id="photo-grid"></div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-back" onclick="closeLightbox()"><i class="fa-solid fa-arrow-left"></i><span class="back-fallback">&#8592;</span></button>
+    <button class="lb-arrow prev" onclick="lbNavigate(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+    <img id="lb-img" src="" alt="Design">
+    <div class="lb-title" id="lb-title"></div>
+    <button class="lb-arrow next" onclick="lbNavigate(1)"><i class="fa-solid fa-chevron-right"></i></button>
+    
+    <div class="lb-actions">
+      <button class="lb-btn lb-like-btn" id="lb-like-btn" onclick="lbToggleLike()">
+        <i class="fa-solid fa-heart" id="like-icon"></i>
+        <span id="lb-like-count">0</span>
+      </button>
+      <button class="lb-btn lb-wa-btn" onclick="inquiryWhatsApp()">
+        <i class="fa-brands fa-whatsapp"></i> Inquiry
+      </button>
+      <button class="lb-btn lb-download-btn" id="lb-save-btn">
+        <i class="fa-solid fa-download"></i> Save
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.allDesigns = [];
+    let currentCat = 'all';
+    window.currentCat = 'all';
+    let searchQuery = '';
+    let currentLbIndex = 0;
+    let filteredForLb = [];
+
+    // Track which designs THIS SESSION user already liked (by design id)
+    // Real per-user tracking needs Firebase Auth
+    const sessionLiked = new Set();
+
+    function filterCat(cat, btn) {
+      currentCat = cat;
+      window.currentCat = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("photo-grid");
+      grid.innerHTML = "";
+      const term = searchQuery.toLowerCase();
+
+      filteredForLb = window.allDesigns.filter(d => {
+        const dbCat = d.cat ? d.cat.toLowerCase().trim() : "";
+        const targetCat = currentCat.toLowerCase().trim();
+        const matchesCat = (targetCat === 'all' || dbCat === targetCat);
+        const allTitles = [d.title, d.title2, d.title3].filter(Boolean).join(' ').toLowerCase();
+        return matchesCat && (!searchQuery || allTitles.includes(term));
+      });
+
+      filteredForLb.forEach((design, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const src = design.src || '';
+        const title = design.title || 'New Design';
+        const likes = design.Likes || 0;
+
+        card.innerHTML = `
+          <img src="${src}" loading="lazy" alt="${title}">
+          <div class="card-overlay" onclick="openLightbox(${idx})">
+            <span class="design-name">${title}</span>
+            <div class="card-likes"><i class="fa-solid fa-heart"></i>${likes} likes</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById("search-input").value.trim();
+      renderGrid();
+    }
+
+    function openLightbox(idx) { 
+      currentLbIndex = idx; 
+      updateLightbox(); 
+      document.getElementById("lightbox").classList.add("active"); 
+    }
+    
+    function closeLightbox() { 
+      document.getElementById("lightbox").classList.remove("active");
+      renderGrid(); // Update like counts after lightbox closes
+    }
+    
+    function updateLightbox() {
+      const design = filteredForLb[currentLbIndex];
+      if (!design) return;
+      document.getElementById('lb-img').src = design.src;
+      document.getElementById('lb-title').innerText = design.title || '';
+      document.getElementById('lb-like-count').innerText = design.Likes || 0;
+      
+      // Show liked state if already liked in this session
+      const likeBtn = document.getElementById("lb-like-btn");
+      if (sessionLiked.has(design.id)) {
+        likeBtn.classList.add("liked");
+      } else {
+        likeBtn.classList.remove("liked");
+      }
+    }
+
+    function lbNavigate(dir) {
+      currentLbIndex = (currentLbIndex + dir + filteredForLb.length) % filteredForLb.length;
+      updateLightbox();
+    }
+
+    // ── LIKE SYSTEM: Firebase Firestore માં save ──
+    async function lbToggleLike() {
+      const design = filteredForLb[currentLbIndex];
+      if (!design || !design.id) return;
+
+      const likeBtn = document.getElementById("lb-like-btn");
+      const countSpan = document.getElementById("lb-like-count");
+      const isLiked = sessionLiked.has(design.id);
+
+      // Optimistic UI update
+      if (!isLiked) {
+        sessionLiked.add(design.id);
+        likeBtn.classList.add("liked");
+        const newCount = (design.Likes || 0) + 1;
+        countSpan.innerText = newCount;
+        design.Likes = newCount;
+      } else {
+        sessionLiked.delete(design.id);
+        likeBtn.classList.remove("liked");
+        const newCount = Math.max(0, (design.Likes || 0) - 1);
+        countSpan.innerText = newCount;
+        design.Likes = newCount;
+      }
+      // renderGrid() removed - grid will update when lightbox closes
+
+      // Firestore update via window._firestoreUpdate (set by module script)
+      try {
+        if (window._firestoreUpdate) {
+          const delta = isLiked ? -1 : 1;
+          await window._firestoreUpdate(design.col, design.id, delta);
+        }
+      } catch(e) {
+        console.error("Like update failed:", e);
+        showToast("Like save નથી થઈ, try again");
+      }
+    }
+
+    function inquiryWhatsApp() {
+      const title = document.getElementById('lb-title').innerText;
+      window.open(`https://wa.me/91XXXXXXXXXX?text=Inquiry for: ${encodeURIComponent(title)}`, '_blank');
+    }
+
+    // ── SAVE: multiple images (all images in current filter) ──
+    // Single tap = save current image
+    // Long press = save all visible images
+    let saveTimer = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const saveBtn = document.getElementById('lb-save-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('mousedown', () => {
+          saveTimer = setTimeout(() => { saveTimer = null; saveAllImages(); }, 700);
+        });
+        saveBtn.addEventListener('mouseup', () => {
+          if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; downloadImg(); }
+        });
+        saveBtn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          saveTimer = setTimeout(() => { saveTimer = null; saveAllImages(); }, 700);
+        });
+        saveBtn.addEventListener('touchend', () => {
+          if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; downloadImg(); }
+        });
+      }
+    });
+
+    function downloadImg() {
+      const url = document.getElementById('lb-img').src;
+      const title = document.getElementById('lb-title').innerText || 'Diyu_Design';
+      fetchAndDownload(url, title + '.jpg');
+    }
+
+    // Save multiple images (all currently filtered)
+    async function saveAllImages() {
+      const images = filteredForLb;
+      if (!images.length) return;
+      showToast(`${images.length} photos save થઈ રહ્યા છે...`);
+
+      for (let i = 0; i < images.length; i++) {
+        await fetchAndDownload(images[i].src, (images[i].title || 'Diyu_Design') + '_' + (i+1) + '.jpg');
+        await delay(300); // small delay between downloads
+      }
+      showToast(`${images.length} photos save થઈ ✓`);
+    }
+
+    function fetchAndDownload(url, filename) {
+      return fetch(url)
+        .then(res => res.blob())
+        .then(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(a.href);
+        })
+        .catch(() => {
+          // Fallback if CORS blocks fetch
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.target = '_blank';
+          a.click();
+        });
+    }
+
+    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSAsMxvSaEKvTm5rBtGlzCLrhtFmSfoZ4",
+      authDomain: "smarttailor-3cf75.firebaseapp.com",
+      projectId: "smarttailor-3cf75",
+      storageBucket: "smarttailor-3cf75.firebasestorage.app",
+      messagingSenderId: "833207616083",
+      appId: "1:833207616083:web:8255de556345aaa2eb7ca6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Global db reference for like updates
+    window._db = db;
+
+    // Expose Firestore update function globally
+    window._firestoreUpdate = async (colName, docId, delta) => {
+      const { doc, updateDoc, increment } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+      await updateDoc(doc(db, colName, docId), { Likes: increment(delta) });
+    };
+
+    // Collection to category mapping
+    const colCatMap = {
+      "designs": "blouse",
+      "dress": "dress",
+      "baby_girl": "baby_girl",
+      "choli": "choli",
+      "diyu_creation_blouse": "diyu_creation_blouse",
+      "diyu_creation_dress": "diyu_creation_dress"
+    };
+
+    const collections = ["designs", "dress", "baby_girl", "choli", "diyu_creation_blouse", "diyu_creation_dress"];
+    const loadedCols = new Set(); // track first-load per collection
+
+    collections.forEach(colName => {
+      const q = query(collection(db, colName), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        const data = snapshot.docs.map(d => ({ ...d.data(), id: d.id, col: colName, cat: d.data().cat || colName }));
+        window.allDesigns = [
+          ...window.allDesigns.filter(i => i.col !== colName),
+          ...data
+        ].sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        const lightboxOpen = document.getElementById("lightbox").classList.contains("active");
+        if (lightboxOpen) return; // lightbox khulli hoy to kai j na karvu
+
+        const updatedCat = colCatMap[colName] || colName;
+        const currentFilter = window.currentCat || 'all';
+        const isFirstLoad = !loadedCols.has(colName);
+        loadedCols.add(colName);
+
+        // Re-render rules:
+        // - Active filter ni j collection update thay to render karvu
+        // - 'all' filter par hoy to fakt first-load par render (pachhi silent updates)
+        // - Bija filter ni updates silent - data save thase, filter switch karva par dekhase
+        const shouldRender =
+          (currentFilter !== 'all' && currentFilter === updatedCat) ||
+          (currentFilter === 'all' && isFirstLoad);
+
+        if (shouldRender) {
+          const scrollY = window.scrollY;
+          renderGrid();
+          window.scrollTo(0, scrollY); // scroll position jali rakhvi
+        }
+      });
+    });
+
+    // Filter switch karta vakhte tej collection nu fresh data dekhadvu
+    const _origFilterCat = window.filterCat;
+    window.filterCat = function(cat, btn) {
+      _origFilterCat(cat, btn);
+      window.scrollTo(0, 0);
+    };
+  </script>
+</body>
+</html>
